@@ -46,8 +46,34 @@ final class IrisLoadedCompat {
         );
     }
 
+    /**
+     * True when the shader pack wants ambient occlusion in its own channel (separateAo) and
+     * this buffer is a Sodium chunk buffer, which carries a per-vertex AO value for it.
+     */
+    static boolean canSeparateAo(VertexConsumer buffer) {
+        return WorldRenderingSettings.INSTANCE.shouldUseSeparateAo() && unwrap(buffer) != null;
+    }
+
+    /**
+     * Sets the AO of the vertex just started with addVertex(x, y, z). Sodium's addVertex resets
+     * it to 1 (none), and only its own block renderer fills it in; with separateAo, Iris writes it
+     * to the vertex alpha the shader reads as AO.
+     */
+    static void setCurrentVertexAo(VertexConsumer buffer, float ao) {
+        ChunkVertexConsumer raw = unwrap(buffer);
+        if (raw == null) return;
+        ChunkVertexConsumerAccessor accessor = (ChunkVertexConsumerAccessor) raw;
+        ChunkVertexEncoder.Vertex[] vertices = accessor.cableFacades$getVertices();
+        int index = accessor.cableFacades$getVertexIndex();
+        if (index < 0 || index >= vertices.length) return;
+        vertices[index].ao = ao;
+    }
+
     private static ChunkVertexConsumer unwrap(VertexConsumer buffer) {
         VertexConsumer current = buffer;
+        if (current instanceof TaggingVertexConsumer tagging) {
+            current = tagging.delegate();
+        }
         if (current instanceof AlphaWrapperIris alpha) {
             current = alpha.delegate();
         }

@@ -21,4 +21,8 @@ final class TaggingVertexConsumer extends VertexConsumerWrapper {
         IrisLoadedCompat.tagCurrentVertex(parent, blockId, lightEmission, pos);
         return super.addVertex(x, y, z);
     }
+
+    VertexConsumer delegate() {
+        return parent;
+    }
 }

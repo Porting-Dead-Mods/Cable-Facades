@@ -27,6 +27,18 @@ public final class IrisUtil {
         return new TaggingVertexConsumer(consumer, blockId, (byte) state.getLightEmission(), pos);
     }
 
+    /** Whether facade quads going to this buffer should carry AO separately from their colour. */
+    public static boolean canSeparateAo(VertexConsumer buffer) {
+        return areShadersEnabled() && IrisLoadedCompat.canSeparateAo(buffer);
+    }
+
+    /** Call right after buffer.addVertex(x, y, z), before the vertex's other attributes. */
+    public static void setCurrentVertexAo(VertexConsumer buffer, float ao) {
+        if (CFMain.isIrisLoaded()) {
+            IrisLoadedCompat.setCurrentVertexAo(buffer, ao);
+        }
+    }
+
     private static final class AlphaWrapper extends VertexConsumerWrapper {
         private AlphaWrapper(VertexConsumer consumer) {
             super(consumer);
