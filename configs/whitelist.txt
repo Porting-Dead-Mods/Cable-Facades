@@ -10,3 +10,8 @@ create:*
 fluxnetworks:flux_point
 fluxnetworks:flux_plug
 oritech:*pipe*
+evolvedmekanism:*_cable
+evolvedmekanism:*_conductor
+evolvedmekanism:*_pipe
+evolvedmekanism:*_tube
+evolvedmekanism:*_transporter
